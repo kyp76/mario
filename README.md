@@ -9,7 +9,7 @@ Ouvrir `index.html` dans Chromium ou un navigateur de bureau récent. Tous les f
 | Salle | Épreuve | But de l’équipe | Indice animateur |
 | --- | --- | --- | --- |
 | 1 | Circuit des comètes | Rejoindre la grille à pied, puis franchir l’arrivée en kart | Saute sur les plateformes pour prendre des pièces. Près du conduit turquoise, appuie sur ↓ pour ouvrir le passage secret. En piste, attrape les étoiles pour accélérer. Les bananes, les bombes et les carambolages ralentissent le kart. Espace déclenche le turbo. L (X sur Xbox, carré sur PlayStation) lance une carapace droit devant. Un concurrent touché ralentit brièvement. |
-| 2 | Château des ombres | Trouver la clé et ouvrir la porte violette dans un labyrinthe en vue subjective | Au départ, suivre le mur gauche. Après la clé, la sortie est au coin supérieur droit du plan. La lampe repousse les ombres. |
+| 2 | Château des ombres | Trouver la clé et ouvrir la porte violette dans un labyrinthe en vue subjective | Au départ, suivre le mur gauche. Après la clé, la sortie est au coin supérieur droit du plan. Vise les ombres et appuie sur Espace pour les dissiper. Les murs arrêtent le faisceau. |
 | 3 | Le bourg des lucioles | Rallumer la tour, faire une livraison à bord d’un véhicule, reproduire le signal du poste | Parler aux habitants avec Espace ou monter sur le toit-terrasse grâce à l’échelle. Les missions se font dans l’ordre choisi par le groupe. |
 | 4 | Duel contre la princesse | Gagner deux manches pour libérer Mica | Maintenir ↓ quand « PARE ! » apparaît, relâcher après le ruban puis riposter à la lampe avec Espace. |
 

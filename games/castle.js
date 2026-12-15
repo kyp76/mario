@@ -2,8 +2,8 @@
 
 Arcade.rooms.push({
   id: "chateau", title: "Château des ombres", color: "#cdb4ff", genre: "Labyrinthe à la lampe",
-  briefing: "Descends dans les souterrains du château. Les champignons phosphorescents éclairent les couloirs. Cherche la clé dorée et garde ta lampe pour repousser les ombres.",
-  controls: "↑ ↓ Avancer et reculer · ← → Tourner · Espace Repousser les ombres avec la lampe",
+  briefing: "Descends dans les souterrains du château. Les champignons phosphorescents éclairent les couloirs. Cherche la clé dorée et vise les ombres avec ta lampe pour les faire disparaître.",
+  controls: "↑ ↓ Avancer et reculer · ← → Tourner · Espace Éclairer les ombres",
   success: "Derrière la porte violette, Sacha trouve un plan du bourg. Quelqu’un y a indiqué le chemin du palais.",
   create(api) {
     const { circle, box, label, distance } = Arcade;
@@ -28,10 +28,20 @@ Arcade.rooms.push({
     const player = { ...start, angle: .13 };
     const key = { x: 1.5, y: 13.5, type: "key" };
     const door = { x: 13.5, y: 1.5 };
-    const ghosts = [
-      { x: 7.5, y: 5.5, type: "ghost", direction: 1 },
-      { x: 9.5, y: 11.5, type: "ghost", direction: -1 }
+    const patrols = [
+      { x: 7.5, y: 5.5, direction: 1 },
+      { x: 9.5, y: 11.5, direction: -1 },
+      { x: 3.5, y: 5.5, direction: -1 },
+      { x: 9.5, y: 1.5, direction: -1 }
     ];
+    if (!api.easy) {
+      patrols.push(
+        { x: 2.5, y: 9.5, direction: -1 },
+        { x: 11.5, y: 5.5, direction: -1 },
+        { x: 13.5, y: 4.5, direction: 1 }
+      );
+    }
+    const ghosts = patrols.map(ghost => ({ ...ghost, type: "ghost", dispersed: false, fade: 0 }));
     const fungi = [
       { x: 2.6, y: 1.22, type: "fungus" },
       { x: 1.2, y: 4.55, type: "fungus" },
@@ -47,6 +57,9 @@ Arcade.rooms.push({
     ];
     let gotKey = false, hint = "", hintTime = 0, lamp = 0, cooldown = 0, time = 0, safety = 0;
     const seen = new Set();
+    const beamAngle = api.easy ? .41 : .32;
+    const beamRange = api.easy ? 4.5 : 3.8;
+    const fadeDuration = .45;
     const rayWidth = 4;
     const rayCount = 960 / rayWidth;
     const depths = new Float32Array(rayCount);
@@ -77,6 +90,12 @@ Arcade.rooms.push({
       }
       return { x, y, length, column, edge: column ? player.y + length * vy : player.x + length * vx };
     }
+    function beamReaches(ghost) {
+      const length = distance(ghost, player);
+      if (length > beamRange) return false;
+      const bearing = Math.atan2(ghost.y - player.y, ghost.x - player.x);
+      return Math.cos(bearing - player.angle) >= Math.cos(beamAngle) && ray(bearing).length >= length;
+    }
     function message(text) {
       hint = text;
       hintTime = 3.8;
@@ -105,6 +124,17 @@ Arcade.rooms.push({
           api.sound(620);
         }
         for (const ghost of ghosts) {
+          if (ghost.dispersed) {
+            ghost.fade = Math.max(0, ghost.fade - dt);
+            continue;
+          }
+          if (lamp && beamReaches(ghost)) {
+            ghost.dispersed = true;
+            ghost.fade = fadeDuration;
+            message("Ombre dissipée !");
+            api.sound(860);
+            continue;
+          }
           const close = distance(ghost, player) < 3.1;
           if (close) {
             const angle = Math.atan2(player.y - ghost.y, player.x - ghost.x);
@@ -156,7 +186,8 @@ Arcade.rooms.push({
           const wallTop = 250 - wallHeight / 2;
           const screenX = i * rayWidth;
           const edge = hit.edge - Math.floor(hit.edge);
-          const light = Math.max(19, (doorWall ? 54 : 51) - depth * 4.2 + (lamp ? 9 : 0) - (hit.column ? 6 : 0));
+          const lit = lamp && Math.abs(offset) <= beamAngle && hit.length <= beamRange;
+          const light = Math.max(19, (doorWall ? 54 : 51) - depth * 4.2 + (lit ? 15 : 0) - (hit.column ? 6 : 0));
           const arch = (hit.x === 4 && hit.y === 1) || (hit.x + hit.y) % 7 === 0;
           const hasOpening = arch && !doorWall && edge > .18 && edge < .82;
           const windowTop = wallTop + wallHeight * (.15 + Math.pow((edge - .5) / .32, 2) * .15);
@@ -191,8 +222,9 @@ Arcade.rooms.push({
             ctx.fillRect(screenX, wallTop, rayWidth, wallHeight * (.048 + Math.sin(edge * 37) * .012));
           }
         }
-        const items = gotKey ? [...ghosts, ...fungi] : [...ghosts, ...fungi, key];
-        for (const item of [...items].sort((a, b) => distance(b, player) - distance(a, player))) {
+        const items = [...ghosts.filter(ghost => !ghost.dispersed || ghost.fade > 0), ...fungi];
+        if (!gotKey) items.push(key);
+        for (const item of items.sort((a, b) => distance(b, player) - distance(a, player))) {
           const angle = Math.atan2(item.y - player.y, item.x - player.x) - player.angle;
           const depth = distance(item, player) * Math.cos(angle);
           if (depth < .13) continue;
@@ -217,15 +249,33 @@ Arcade.rooms.push({
             circle(ctx, cx - size * .23, cy, size * .1, size * .1, "#5e4d59");
             box(ctx, cx - size * .04, cy - size * .06, size * .53, size * .13, "#ffd071");
             box(ctx, cx + size * .32, cy, size * .11, size * .19, "#ffd071");
+          } else if (item.dispersed) {
+            const bloom = 1 - item.fade / fadeDuration;
+            ctx.globalAlpha = item.fade / fadeDuration;
+            circle(ctx, cx, cy, size * (.27 + bloom * .36), size * (.31 + bloom * .4), "#ffe5a45c");
+            for (let i = 0; i < 6; i++) {
+              const direction = i * Math.PI / 3;
+              const spread = size * (.21 + .42 * bloom);
+              Arcade.star(ctx, cx + Math.cos(direction) * spread, cy + Math.sin(direction) * spread,
+                size * .077, "#fff3ad");
+            }
           } else {
-            circle(ctx, cx, cy, size * .48, size * .58, lamp ? "#a99dc6" : "#2b233d");
+            circle(ctx, cx, cy, size * .48, size * .58, "#2b233d");
             circle(ctx, cx - size * .15, cy - size * .08, size * .065, size * .085, "#ffdcad");
             circle(ctx, cx + size * .15, cy - size * .08, size * .065, size * .085, "#ffdcad");
           }
           ctx.restore();
         }
+        if (lamp) {
+          const beam = ctx.createRadialGradient(480, 250, 22, 480, 250, 610 * Math.tan(beamAngle));
+          beam.addColorStop(0, "#ffe6ab56");
+          beam.addColorStop(.55, "#ffe6ab24");
+          beam.addColorStop(1, "#ffe6ab00");
+          ctx.fillStyle = beam;
+          ctx.fillRect(0, 0, 960, 500);
+        }
         const shade = ctx.createRadialGradient(480, 246, 78, 480, 246, 545);
-        shade.addColorStop(0, lamp ? "#ffe5a125" : "#ffd49812");
+        shade.addColorStop(0, "#ffd49812");
         shade.addColorStop(1, "#101327ab");
         ctx.fillStyle = shade;
         ctx.fillRect(0, 0, 960, 500);

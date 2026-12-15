@@ -9,7 +9,7 @@ const requestedRoom = params.get("salle");
 const fixedRoom = Arcade.rooms.find((room, index) => requestedRoom === room.id || requestedRoom === String(index + 1));
 const roomHelp = new Map([
   ["course", "Cours vers la droite. Près du conduit turquoise, ↓ mène à une salle secrète. En kart, vise les étoiles dorées et évite les bananes, les bombes et les karts accidentés."],
-  ["chateau", "Depuis l’entrée, longe le mur gauche pour trouver la clé. La porte est au coin supérieur droit du plan."],
+  ["chateau", "Depuis l’entrée, longe le mur gauche pour trouver la clé. La porte est au coin supérieur droit du plan. Face à une ombre, éclaire-la avec Espace."],
   ["ville", "Relie l’atelier à la tour radio et le marché au quai en kart. Pollen te conseille pour le signal du poste."],
   ["arene", "Maintiens la flèche du bas quand « PARE ! » apparaît. Relâche-la et utilise la lampe juste après le ruban."]
 ]);
