@@ -40,7 +40,10 @@ Arcade.rooms.push({
       { x: 5.7, y: 1.2, type: "fungus" },
       { x: 9.3, y: 5.26, type: "fungus" },
       { x: 11.28, y: 2.4, type: "fungus" },
-      { x: 9.35, y: 11.26, type: "fungus" }
+      { x: 9.35, y: 11.26, type: "fungus" },
+      { x: 2.24, y: 1.77, type: "conduit" },
+      { x: 3.78, y: 5.22, type: "conduit" },
+      { x: 10.77, y: 5.74, type: "conduit" }
     ];
     let gotKey = false, hint = "", hintTime = 0, lamp = 0, cooldown = 0, time = 0, safety = 0;
     const seen = new Set();
@@ -134,12 +137,15 @@ Arcade.rooms.push({
         return [gotKey ? "Clé récupérée" : "Trouver la clé", hintTime > 0 ? hint : "Porte violette", cooldown ? "Lampe · " + Math.ceil(cooldown) + " s" : "Lampe prête"];
       },
       draw(ctx, preview = false) {
-        const floor = ctx.createLinearGradient(0, 0, 0, 500);
-        floor.addColorStop(0, "#27203e");
-        floor.addColorStop(.5, "#101527");
-        floor.addColorStop(1, "#3d3053");
+        ctx.save();
+        ctx.scale(1, .84);
+        Arcade.scenery.landscape(ctx, Math.sin(player.angle) * 425);
+        ctx.restore();
+        const floor = ctx.createLinearGradient(0, 250, 0, 500);
+        floor.addColorStop(0, "#223b43");
+        floor.addColorStop(1, "#3a554d");
         ctx.fillStyle = floor;
-        ctx.fillRect(0, 0, 960, 500);
+        ctx.fillRect(0, 250, 960, 250);
         for (let i = 0; i < rayCount; i++) {
           const offset = Math.atan((i * rayWidth + rayWidth / 2 - 480) / 610);
           const hit = ray(player.angle + offset);
@@ -147,14 +153,42 @@ Arcade.rooms.push({
           depths[i] = depth;
           const wallHeight = Math.min(1920, 380 / depth);
           const doorWall = cell(hit.x, hit.y) === "D";
-          const base = doorWall ? 49 : 29;
-          const tile = Math.floor(hit.edge * 6) % 6;
-          const brightness = Math.max(10, base - depth * 4.1 + (lamp ? 9 : 0) - (hit.column ? 6 : 0) + (tile === 0 ? -6 : (hit.x + hit.y) % 3 * 3));
-          ctx.fillStyle = "hsl(" + (doorWall ? 278 : 234) + " " + (doorWall ? 68 : 24) + "% " + brightness + "%)";
-          ctx.fillRect(i * rayWidth, 250 - wallHeight / 2, rayWidth, wallHeight);
-          ctx.fillStyle = "#10112455";
-          for (let course = 1; course < 5; course++) {
-            ctx.fillRect(i * rayWidth, 250 - wallHeight / 2 + wallHeight * course / 5, rayWidth, Math.max(1, wallHeight / 89));
+          const wallTop = 250 - wallHeight / 2;
+          const screenX = i * rayWidth;
+          const edge = hit.edge - Math.floor(hit.edge);
+          const light = Math.max(19, (doorWall ? 54 : 51) - depth * 4.2 + (lamp ? 9 : 0) - (hit.column ? 6 : 0));
+          const arch = (hit.x === 4 && hit.y === 1) || (hit.x + hit.y) % 7 === 0;
+          const hasOpening = arch && !doorWall && edge > .18 && edge < .82;
+          const windowTop = wallTop + wallHeight * (.15 + Math.pow((edge - .5) / .32, 2) * .15);
+          const windowBottom = wallTop + wallHeight * .54;
+          for (let course = 0; course < 5; course++) {
+            const start = wallTop + wallHeight * course / 5;
+            const end = start + wallHeight / 5;
+            const joint = (edge * 4 + course * .5) % 1;
+            const shade = light - (joint < .075 ? 9 : (Math.floor(edge * 4 + course * .5) % 3) * 3);
+            ctx.fillStyle = doorWall ? 'hsl(278 57% ' + shade + '%)' : 'hsl(25 37% ' + shade + '%)';
+            if (!hasOpening || end <= windowTop || start >= windowBottom) {
+              ctx.fillRect(screenX, start, rayWidth, end - start + .4);
+            } else {
+              if (start < windowTop) ctx.fillRect(screenX, start, rayWidth, windowTop - start);
+              if (end > windowBottom) ctx.fillRect(screenX, windowBottom, rayWidth, end - windowBottom);
+            }
+            if (course > 0 && (!hasOpening || start <= windowTop || start >= windowBottom)) {
+              ctx.fillStyle = "#291e275a";
+              ctx.fillRect(screenX, start, rayWidth, Math.max(1, wallHeight / 116));
+            }
+          }
+          if (hasOpening) {
+            ctx.fillStyle = "#493c34";
+            const bar = Math.abs(edge - .38) < .024 || Math.abs(edge - .62) < .024;
+            if (bar) ctx.fillRect(screenX, windowTop, rayWidth, windowBottom - windowTop);
+            const trim = Math.max(1, wallHeight * .025);
+            ctx.fillRect(screenX, windowTop - trim, rayWidth, trim);
+            ctx.fillRect(screenX, windowBottom, rayWidth, trim);
+          }
+          if (!doorWall) {
+            ctx.fillStyle = (Math.floor(edge * 16) % 3 ? "#68984b" : "#8ab158");
+            ctx.fillRect(screenX, wallTop, rayWidth, wallHeight * (.048 + Math.sin(edge * 37) * .012));
           }
         }
         const items = gotKey ? [...ghosts, ...fungi] : [...ghosts, ...fungi, key];
@@ -172,7 +206,9 @@ Arcade.rooms.push({
             if (depth < depths[i]) ctx.rect(i * rayWidth, 0, rayWidth, 500);
           }
           ctx.clip();
-          if (item.type === "fungus") {
+          if (item.type === "conduit") {
+            Arcade.scenery.conduit(ctx, cx, 250 + size * .85, size * .19);
+          } else if (item.type === "fungus") {
             const base = 250 + size * .85;
             circle(ctx, cx, base - size * .26, size * .52, size * .43, "#8de1c62b");
             Arcade.mushroom(ctx, cx, base, size / 52, "#7cd3ae");
@@ -190,7 +226,7 @@ Arcade.rooms.push({
         }
         const shade = ctx.createRadialGradient(480, 246, 78, 480, 246, 545);
         shade.addColorStop(0, lamp ? "#ffe5a125" : "#ffd49812");
-        shade.addColorStop(1, "#080813bf");
+        shade.addColorStop(1, "#101327ab");
         ctx.fillStyle = shade;
         ctx.fillRect(0, 0, 960, 500);
         if (preview) {

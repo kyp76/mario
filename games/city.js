@@ -167,27 +167,55 @@ Arcade.rooms.push({
           packageHeld ? "Livraison · " + Math.ceil(delivery) + " s" : battery && !completion.has("radio") ? "Batterie à livrer" : "District des lucioles"];
       },
       draw(ctx) {
-        ctx.fillStyle = "#324e62";
+        const lawn = ctx.createLinearGradient(0, 0, 960, 500);
+        lawn.addColorStop(0, "#a9e967");
+        lawn.addColorStop(.52, "#7dcc60");
+        lawn.addColorStop(1, "#62af62");
+        ctx.fillStyle = lawn;
         ctx.fillRect(0, 0, 960, 500);
+        for (const [x, y, w, h] of [[15,88,102,60],[420,51,121,63],[939,97,135,90],[42,421,120,87],[416,464,139,72],[908,374,130,86]]) {
+          circle(ctx, x, y, w, h, "#d4f87a4d");
+        }
+        ctx.fillStyle = "#f5d795";
+        ctx.fillRect(0, 187, 960, 112);
+        ctx.fillRect(436, 0, 106, 500);
         ctx.fillStyle = "#596982";
         ctx.fillRect(0, 195, 960, 96);
         ctx.fillRect(444, 0, 90, 500);
-        ctx.fillStyle = "#a8a796";
+        ctx.fillStyle = "#f7e6bc";
         for (let x = 9; x < 960; x += 57) if (x < 421 || x > 537) ctx.fillRect(x, 242, 25, 3);
         for (let y = 12; y < 500; y += 52) if (y < 178 || y > 297) ctx.fillRect(486, y, 3, 21);
+        for (let stripe = 0; stripe < 6; stripe++) {
+          const y = 203 + stripe * 12;
+          box(ctx, 420, y, 12, 6, "#fff3c9", 1);
+          box(ctx, 547, y, 12, 6, "#fff3c9", 1);
+        }
+
         for (const b of blocks) {
-          box(ctx, b.x - 7, b.y - 7, b.w + 14, b.h + 14, "#83909b");
-          box(ctx, b.x + 5, b.y + 8, b.w, b.h, "#22394d");
-          box(ctx, b.x, b.y, b.w, b.h, b.color);
-          box(ctx, b.x + 12, b.y + 12, b.w - 24, b.h - 24, "#2a384954");
+          box(ctx, b.x - 7, b.y - 7, b.w + 14, b.h + 14, "#d3b57e");
+          box(ctx, b.x + 5, b.y + 8, b.w, b.h, "#32684e");
+          box(ctx, b.x, b.y, b.w, b.h, "#9d5940");
+          box(ctx, b.x + 5, b.y + 5, b.w - 10, b.h - 18, "#bf744d");
+          for (let row = 0; row < Math.floor((b.h - 17) / 12); row++) {
+            for (let xx = b.x + 8 + row % 2 * 11; xx <= b.x + b.w - 12; xx += 23) {
+              box(ctx, xx, b.y + 8 + row * 12, Math.min(20, b.x + b.w - xx - 7), 8, (row + xx) % 3 ? "#d48b5e" : "#df9c69", 2);
+            }
+          }
+          box(ctx, b.x + 10, b.y + 10, b.w - 20, b.h - 34, "#3d825a", 9);
+          box(ctx, b.x + 14, b.y + 13, b.w - 28, b.h - 41, "#71af64", 7);
+          box(ctx, b.x + 15, b.y + 17, b.w - 30, 5, "#a7d978", 2);
           for (let xx = b.x + 15; xx < b.x + b.w - 15; xx += 23) {
-            box(ctx, xx, b.y + b.h - 18, 12, 8, xx % 3 ? "#f8d990" : "#b7d6e0", 2);
+            box(ctx, xx, b.y + b.h - 18, 12, 8, xx % 3 ? "#ffdfa0" : "#b7d6e0", 2);
           }
         }
-        for (const [x, y] of [[37,139],[56,149],[371,67],[389,58],[80,358],[198,342],[733,438],[717,462],[905,382],[888,405]]) {
-          circle(ctx, x + 2, y + 3, 12, 6, "#293f57");
-          Arcade.mushroom(ctx, x, y, .67, "#86b6a8");
+        for (const [x, y, shade] of [[37,139,"#d279a4"],[56,149,"#9472ad"],[371,67,"#e68c75"],[389,58,"#ecae75"],[80,358,"#d782ad"],[198,342,"#886eb9"],[733,438,"#e89b70"],[717,462,"#bd7baa"],[905,382,"#bb72a0"],[888,405,"#e99b79"]]) {
+          circle(ctx, x + 2, y + 3, 12, 6, "#39694e");
+          Arcade.mushroom(ctx, x, y, .72, shade);
         }
+        Arcade.scenery.conduit(ctx, 94, 332, 20);
+        Arcade.scenery.conduit(ctx, 902, 134, 20);
+        Arcade.scenery.terrace(ctx, 389, 346, 21);
+        Arcade.scenery.terrace(ctx, 809, 459, 21);
         for (const planter of planters) {
           box(ctx, planter.x - 7, planter.y - 7, 14, 14, "#345b62");
           Arcade.mushroom(ctx, planter.x, planter.y, .46, "#deb0a7");

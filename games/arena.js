@@ -127,24 +127,44 @@ Arcade.rooms.push({
         return ["Sacha · " + player.hp + " PV", won + " – " + lost + " manches", "Élyre · " + rival.hp + " PV"];
       },
       draw(ctx) {
-        const backdrop = ctx.createLinearGradient(0, 0, 0, 500);
-        backdrop.addColorStop(0, "#2b2250");
-        backdrop.addColorStop(1, "#a25271");
-        ctx.fillStyle = backdrop;
-        ctx.fillRect(0, 0, 960, 500);
-        for (const x of [126, 332, 628, 834]) {
-          box(ctx, x-64, 62, 128, 285, "#523b67", 60);
-          box(ctx, x-51, 79, 102, 267, "#2a315b", 50);
-          circle(ctx, x+13, 145, 24, 24, "#f2b583");
-          circle(ctx, x+21, 137, 23, 23, "#2a315b");
-          for (let i = 0; i < 10; i++) circle(ctx, x-40+(i*29)%80, 111+(i*37)%120, 1, 1, "#ffe8b1");
-          box(ctx, x-56, 233, 112, 7, "#543c69");
+        ctx.save();
+        ctx.scale(1, 1.36);
+        Arcade.scenery.landscape(ctx);
+        ctx.restore();
+        box(ctx, 0, 337, 960, 73, "#bc7953", 0);
+        for (let row = 0; row < 3; row++) {
+          for (let x = -17 + row % 2 * 20; x < 960; x += 40) {
+            box(ctx, x, 342 + row * 23, 36, 18, row === 1 ? "#d59267" : "#e4a77b", 3);
+          }
         }
-        polygon(ctx, [[430,40],[530,40],[574,342],[386,342]], "#ffc19119");
+        box(ctx, 0, 331, 960, 12, "#588e4d", 3);
+        box(ctx, 0, 327, 960, 9, "#a7d668", 3);
+
+        for (const x of [25, 201, 358, 602, 759, 935]) {
+          box(ctx, x - 15, 70, 30, 339, "#ae6b53", 5);
+          box(ctx, x - 11, 77, 20, 320, "#e0a57b", 4);
+          for (let y = 92; y < 337; y += 23) box(ctx, x - 12, y, 24, 3, "#915e4f", 0);
+          box(ctx, x - 23, 62, 46, 27, "#d4936d", 5);
+          box(ctx, x - 23, 62, 46, 8, "#85b461", 5);
+          box(ctx, x - 20, 393, 40, 17, "#9b614d", 4);
+        }
+        for (const x of [108, 854]) {
+          Arcade.scenery.terrace(ctx, x, 369, 51);
+          Arcade.mushroom(ctx, x - 26, 324, 1.38, "#c479a6");
+          Arcade.mushroom(ctx, x + 26, 324, 1.15, "#e39773");
+        }
+        Arcade.scenery.conduit(ctx, 285, 332, 26);
+        Arcade.scenery.conduit(ctx, 674, 332, 26);
+        polygon(ctx, [[430,40],[530,40],[574,342],[386,342]], "#ffeb942b");
         const bob = Math.sin(elapsed * 2.4) * 5;
-        box(ctx, 392, 322, 176, 21, "#e29c89");
-        if (won < 2) circle(ctx, 480, 262 + bob, 42, 48, "#bdd3fa52");
-        else {
+        box(ctx, 392, 322, 176, 21, "#aa6557");
+        box(ctx, 392, 317, 176, 10, "#ffe0a2");
+        box(ctx, 400, 332, 160, 5, "#dc9a71");
+        if (won < 2) {
+          circle(ctx, 480, 262 + bob, 43, 49, "#e5f4edab");
+          circle(ctx, 480, 262 + bob, 40, 46, "#579bc153");
+          circle(ctx, 458, 242 + bob, 6, 9, "#fffce7c9");
+        } else {
           Arcade.star(ctx, 433, 251, 13, "#ffdf89");
           Arcade.star(ctx, 524, 237, 17, "#ffdf89");
           Arcade.star(ctx, 536, 291, 9, "#a9f0e2");
@@ -154,9 +174,9 @@ Arcade.rooms.push({
         circle(ctx, 480, micaY, 13, 14, "#ffdbb2");
         box(ctx, 464, micaY - 16, 32, 9, "#83d4c7");
         circle(ctx, 485, micaY, 2, 3, "#3f3c59");
-        box(ctx, 0, 410, 960, 90, "#6a496d", 0);
-        box(ctx, 0, 408, 960, 5, "#e59382", 0);
-        for (let i = 0; i < 17; i++) polygon(ctx, [[i*59,415],[i*59+2,415],[(i-8)*87+480,500],[(i-8)*87+476,500]], "#503b60");
+        box(ctx, 0, 410, 960, 90, "#955f62", 0);
+        box(ctx, 0, 408, 960, 5, "#eeb07e", 0);
+        for (let i = 0; i < 17; i++) polygon(ctx, [[i*59,415],[i*59+2,415],[(i-8)*87+480,500],[(i-8)*87+476,500]], "#735361");
         fighter(ctx, player, "#f1b35e", false);
         fighter(ctx, rival, "#796cb7", true);
         if (rival.windup > 0) {
