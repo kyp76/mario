@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#131b2b">
+  <title>Opération Mica</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="games/shared.js"></script>
+  <script defer src="assets/portraits/list.js"></script>
+  <script defer src="assets/sprites/list.js"></script>
+  <script defer src="games/audio.js"></script>
+  <script defer src="games/prologue.js"></script>
+  <script defer src="games/race.js"></script>
+  <script defer src="games/castle.js"></script>
+  <script defer src="games/city.js"></script>
+  <script defer src="games/arena.js"></script>
+  <script defer src="games/titles.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <a class="brand" href="./index.html"><span class="brand-icon" aria-hidden="true">✦</span> Opération Mica</a>
+      <div class="top-actions">
+        <button type="button" class="quiet" id="sound" aria-pressed="true">Son + musique</button>
+        <button type="button" class="quiet" id="fullscreen">Plein écran</button>
+      </div>
+    </header>
+    <section id="home">
+      <div class="intro">
+        <div class="intro-text">
+          <p class="eyebrow">Une aventure arcade en quatre salles</p>
+          <h1>À LA RECHERCHE<br>DE <em>MICA<span>.</span></em></h1>
+          <p>Mica a disparu dans le royaume des Champignons-Cloches. Sacha suit sa piste du circuit au palais, en passant par les souterrains du château.</p>
+        </div>
+        <div class="intro-art" role="img" aria-label="Sacha, sa lanterne à la main, regarde le royaume des Champignons-Cloches au crépuscule : le circuit, le château et le palais."></div>
+      </div>
+      <div class="missions" id="missions" aria-label="Les quatre salles"></div>
+      <div class="home-footer"><span>Clavier ou manette</span><button type="button" class="quiet" id="home-admin">Espace animateur</button></div>
+    </section>
+    <section id="station" hidden aria-labelledby="room-title">
+      <div class="room-heading">
+        <div>
+          <p class="eyebrow" id="room-number"></p>
+          <h1 id="room-title" tabindex="-1"></h1>
+        </div>
+      </div>
+      <div class="screen" id="screen">
+        <canvas id="game" width="960" height="500" aria-label="Écran du jeu"></canvas>
+        <button type="button" id="games" class="games" hidden title="Retour au choix des jeux">← Jeux</button>
+        <div class="hud" id="hud" hidden></div>
+        <div class="overlay" id="overlay">
+          <div class="panel">
+            <p class="eyebrow" id="panel-label"></p>
+            <h2 id="panel-title"></h2>
+            <p id="panel-text"></p>
+            <div class="panel-keys" id="panel-keys" hidden></div>
+            <button type="button" id="primary" class="primary">Jouer</button>
+            <button type="button" id="secondary" class="quiet" hidden></button>
+          </div>
+        </div>
+      </div>
+      <div class="station-footer">
+        <p id="controls"></p>
+        <div><button type="button" id="pause" class="quiet" disabled>Pause</button> <button type="button" id="room-admin" class="quiet">Animateur</button></div>
+      </div>
+    </section>
+    <dialog id="admin">
+      <form method="dialog" class="admin-panel">
+        <h2>Espace animateur</h2>
+        <label><input id="assistance" type="checkbox"> Activer le mode découverte</label>
+        <p id="discovery-description">Plus de temps, des adversaires plus cléments et des indices visibles dès le début. Le changement s’applique à la prochaine partie.</p>
+        <div class="admin-actions">
+          <button type="button" class="quiet" id="restart">Retour à l’écran titre</button>
+          <button type="button" class="quiet" id="skip">Valider le niveau</button>
+          <button type="submit" class="primary" id="admin-close">Fermer</button>
+        </div>
+      </form>
+    </dialog>
+  </main>
+</body>
+</html>
